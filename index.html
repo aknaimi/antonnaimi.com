@@ -181,7 +181,8 @@ function drawLogos() {
   const p = D.L[c];
   $('pick').innerHTML = `<span style="font-size:16px"><b style="font-weight:600">${esc(p.name)}</b> <span style="color:#6E6456">${esc(p.what)}</span></span><a href="https://${p.site}" style="font-size:14px;font-weight:500">${p.site} ↗</a>`;
 }
-$('logos').addEventListener('click', (e) => { const b = e.target.closest('.lk'); if (!b) return; c = +b.dataset.k; drawLogos(); });
+function showOnPhone(el){ if (window.innerWidth > 820) return; const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({behavior:'smooth', block:'center'}); }
+$('logos').addEventListener('click', (e) => { const b = e.target.closest('.lk'); if (!b) return; c = +b.dataset.k; drawLogos(); showOnPhone($('pick')); });
 drawLogos();
 // quotes
 let i = 0;
@@ -197,11 +198,11 @@ let b = 0;
 function drawBooks() {
   $('shelf').innerHTML = D.BK.map((x, k) => `<button class="spinebk${k === b ? ' on' : ''}" data-k="${k}" aria-label="${esc(x.title)}" style="width:52px;height:${x.h}px;background:${x.bg};color:${x.fg}"><span class="sp">${esc(x.title)}</span><span class="spa">${esc(x.short)}</span></button>`).join('');
   const x = D.BK[b];
-  $('cover').innerHTML = `<img class="cover" src="${x.cover}" alt="Cover of ${esc(x.title)}"><div style="display:flex;flex-direction:column;gap:6px;max-width:280px"><div class="serif" style="font-size:26px;line-height:1.1">${esc(x.title)}</div><div style="font-size:15px;color:#6E6456">${esc(x.author)}</div></div>`;
+  $('cover').innerHTML = `<img class="cover" src="${x.cover}" alt="Cover of ${esc(x.title)}"><div style="display:flex;flex-direction:column;gap:6px;max-width:280px"><div class="serif" style="font-size:26px;line-height:1.1">${esc(x.title)}</div><div style="font-size:15px;color:#6E6456">${esc(x.author)}</div>${x.why ? `<div class="hand" style="font-size:21px;line-height:1.2;color:#2A241D;margin-top:8px">${esc(x.why)}</div>` : ''}</div>`;
   $('cover').style.animation = 'none'; void $('cover').offsetWidth; $('cover').style.animation = '';
 }
 let tb = setInterval(() => { b = (b + 1) % D.BK.length; drawBooks(); }, 5200);
-$('shelf').addEventListener('click', (e) => { const t = e.target.closest('.spinebk'); if (!t) return; clearInterval(tb); b = +t.dataset.k; drawBooks(); });
+$('shelf').addEventListener('click', (e) => { const t = e.target.closest('.spinebk'); if (!t) return; clearInterval(tb); b = +t.dataset.k; drawBooks(); showOnPhone($('cover')); });
 drawBooks();
 </script>
 </body>
