@@ -167,6 +167,11 @@ button{font:inherit;color:inherit}
 #count{white-space:nowrap}
 }
 @media (max-width:385px){.pills{gap:4px}.pills button{padding:0 10px;font-size:13.5px}}
+/* clean logo tiles in Safari, and finger-sized links */
+.lk{background:none}.lk.on,.lk:hover{background:#F4EFE6}
+nav .pill{position:relative}nav .pill::after{content:"";position:absolute;inset:-5px -3px}
+footer a,#pick a{padding:12px 10px;margin:-12px -10px}
+@media (max-width:340px){.pills button{padding:0 8px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -396,7 +401,7 @@ let from = '';
 function takeOut(k) {
   const x = BOOKS[k], el = bks[k]; stop(); cancelAnimationFrame(glide); hideTag(); openK = k; roam(el);
   const L = lib.getBoundingClientRect(), W = L.width, H = L.height, sm = phone(), eh = el.offsetHeight;
-  const h = sm ? Math.min(290, (W - 128) / x.r) : 384, w = Math.round(h * x.r), t = x.w * h / eh;
+  const h = sm ? Math.min(290, (W - 128) / x.r) : Math.min(384, Math.max(250, innerHeight - 48)), w = Math.round(h * x.r), t = x.w * h / eh;
   vol.style.width = w + 'px'; vol.style.height = h + 'px';
   const [f, s, p] = vol.children;
   f.style.backgroundColor = x.bg; f.style.backgroundImage = `url(${src(x)})`;
@@ -417,6 +422,7 @@ function takeOut(k) {
     const x0 = (W - w - gap - tw) / 2; cx = x0 + w / 2; cy = H / 2 - 6;
     words.style.left = x0 + w + gap + 'px'; words.style.top = Math.round(cy - words.offsetHeight / 2) + 'px';
   }
+  $('shut').style.top = sm ? '' : Math.max(16, cy - h / 2) + 'px';
   Object.assign(floor.style, { width: w * 1.12 + 'px', left: cx - w * .58 + 'px', top: cy + h / 2 - 14 + 'px' });
   const r = el.getBoundingClientRect(), sc = eh / h;
   const at = (X, Y, z, ry, q) => `translate3d(${X - w / 2}px,${Y - h / 2}px,${z}px) scale(${q}) rotateY(${ry}deg)`;
@@ -427,7 +433,10 @@ function takeOut(k) {
   lib.classList.add('open'); el.classList.add('out'); rail.inert = true; vol.style.transform = to;
   if (!calm.matches) { anim = vol.animate([{ transform: from, easing: 'cubic-bezier(.4,0,.4,1)' }, { transform: lift, offset: .28, easing: EASE }, { transform: to }], { duration: 1300 }); }
   void pull.offsetWidth; pull.classList.add('in');
-  $('shut').focus({ preventScroll: true }); showOnPhone(lib);
+  $('shut').focus({ preventScroll: true });
+  // bring the opened book fully on screen if part of it is hidden
+  const up = L.top + cy - h / 2 - 8, low = L.top + Math.max(cy + h / 2, words.offsetTop + words.offsetHeight) + 8;
+  if (up < 0 || low > innerHeight) scrollBy({ top: (up + low - innerHeight) / 2, behavior: calm.matches ? 'auto' : 'smooth' });
 }
 function putBack(then) {
   if (openK < 0) return then?.();
